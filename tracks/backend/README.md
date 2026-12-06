@@ -1,10 +1,10 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/track-backend-dark.svg"><img src="../../assets/track-backend-light.svg" alt="Python Backend"></picture>
+<img src="../../assets/track-backend.svg" alt="Python Backend">
 
 # Python Backend
 
-**Goal:** Build production APIs with FastAPI and Django, plus networking
+**Mission:** Build production APIs with FastAPI and Django, plus networking
 
-## Currently learning
+## Active quests
 
-<a href="courses/100-days-of-code/"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/course-backend-100-days-of-code-dark.svg"><img src="../../assets/course-backend-100-days-of-code-light.svg" alt="100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)" width="100%"></picture></a>
+<a href="courses/100-days-of-code/"><img src="../../assets/course-backend-100-days-of-code.svg" alt="100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)" width="100%"></a>
 

@@ -1,9 +1,9 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/track-roblox-dark.svg"><img src="../../assets/track-roblox-light.svg" alt="Roblox Game Development"></picture>
+<img src="../../assets/track-roblox.svg" alt="Roblox Game Development">
 
 # Roblox Game Development
 
-**Goal:** Ship polished, secure Roblox games with Luau
+**Mission:** Ship polished, secure Roblox games with Luau
 
-## Currently learning
+## Active quests
 
-_Nothing in progress._
+_No active quests._

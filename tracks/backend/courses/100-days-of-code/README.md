@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../../../assets/course-backend-100-days-of-code-dark.svg"><img src="../../../../assets/course-backend-100-days-of-code-light.svg" alt="100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)" width="100%"></picture>
+<img src="../../../../assets/course-backend-100-days-of-code.svg" alt="100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)" width="100%">
 
 # 100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)
 
@@ -10,7 +10,7 @@
 
 **Progress:** `░░░░░░░░░░ 0% (0/100 days)`
 
-## Projects
+## Loot (projects)
 
 _None yet._
 

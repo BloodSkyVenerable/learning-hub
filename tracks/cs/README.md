@@ -1,10 +1,10 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/track-cs-dark.svg"><img src="../../assets/track-cs-light.svg" alt="Computer Science"></picture>
+<img src="../../assets/track-cs.svg" alt="Computer Science">
 
 # Computer Science
 
-**Goal:** Solid CS foundations: data structures, algorithms, systems
+**Mission:** Solid CS foundations: data structures, algorithms, systems
 
-## Currently learning
+## Active quests
 
-<a href="courses/dsa-datacamp/"><picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/course-cs-dsa-datacamp-dark.svg"><img src="../../assets/course-cs-dsa-datacamp-light.svg" alt="Data Structures and Algorithms in Python (DataCamp)" width="100%"></picture></a>
+<a href="courses/dsa-datacamp/"><img src="../../assets/course-cs-dsa-datacamp.svg" alt="Data Structures and Algorithms in Python (DataCamp)" width="100%"></a>
 

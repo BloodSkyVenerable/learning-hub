@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../../../assets/course-cs-dsa-datacamp-dark.svg"><img src="../../../../assets/course-cs-dsa-datacamp-light.svg" alt="Data Structures and Algorithms in Python (DataCamp)" width="100%"></picture>
+<img src="../../../../assets/course-cs-dsa-datacamp.svg" alt="Data Structures and Algorithms in Python (DataCamp)" width="100%">
 
 # Data Structures and Algorithms in Python (DataCamp)
 
@@ -10,7 +10,7 @@
 
 **Progress:** `░░░░░░░░░░ 0% (0/10 roadmap sections)`
 
-## Projects
+## Loot (projects)
 
 _None yet._
 
