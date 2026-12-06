@@ -1,9 +1,10 @@
+![track](../../assets/track-cs.svg)
+
 # Computer Science
 
 **Goal:** Solid CS foundations: data structures, algorithms, systems
 
 ## Currently learning
 
-| Course | Why | Progress |
-|---|---|---|
-| [Data Structures and Algorithms in Python (DataCamp)](courses/dsa-datacamp/) | Learn core DSA on DataCamp, following the roadmap.sh DSA roadmap (https://roadmap.sh/datastructures-and-algorithms) | `░░░░░░░░░░ 0% (0/10 roadmap sections)` |
+[![Data Structures and Algorithms in Python (DataCamp)](../../assets/course-cs-dsa-datacamp.svg)](courses/dsa-datacamp/)
+

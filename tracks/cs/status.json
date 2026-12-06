@@ -2,6 +2,7 @@
     "track":  "cs",
     "title":  "Computer Science",
     "updated":  "2026-12-06",
+    "percent":  0,
     "courses":  [
                     {
                         "slug":  "dsa-datacamp",

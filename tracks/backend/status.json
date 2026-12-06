@@ -2,6 +2,7 @@
     "track":  "backend",
     "title":  "Python Backend",
     "updated":  "2026-12-06",
+    "percent":  0,
     "courses":  [
                     {
                         "slug":  "100-days-of-code",

@@ -1,6 +1,8 @@
+![progress](../../../../assets/course-cs-dsa-datacamp.svg)
+
 # Data Structures and Algorithms in Python (DataCamp)
 
-**Status:** in_progress | **Started:** 2026-12-06 | **Updated:** 2026-12-06
+🟢 **Status:** in_progress | **Started:** 2026-12-06 | **Updated:** 2026-12-06
 
 **Link:** https://app.datacamp.com/learn/courses/data-structures-and-algorithms-in-python
 

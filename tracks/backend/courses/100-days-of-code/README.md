@@ -1,6 +1,8 @@
+![progress](../../../../assets/course-backend-100-days-of-code.svg)
+
 # 100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)
 
-**Status:** in_progress | **Started:** 2026-12-06 | **Updated:** 2026-12-06
+🟢 **Status:** in_progress | **Started:** 2026-12-06 | **Updated:** 2026-12-06
 
 **Link:** https://www.udemy.com/course/100-days-of-code/
 

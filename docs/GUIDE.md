@@ -86,6 +86,7 @@ You should see `Hub rebuilt.` and a clean (or nearly clean) status.
 ```
 learning-hub/
 ├── README.md                # the dashboard (generated, do not edit by hand)
+├── assets/                  # generated SVG cards and banner (do not edit by hand)
 ├── docs/GUIDE.md            # this guide
 ├── scripts/                 # the tools
 │   ├── common.ps1           # shared helpers (do not run directly)
