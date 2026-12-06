@@ -2,18 +2,18 @@
 
 # Data Structures and Algorithms in Python (DataCamp)
 
-🟢 **Status:** in_progress | **Started:** 2026-12-06 | **Updated:** 2026-12-06
+🟢 active | started 2026-12-06 | updated 2026-12-06
 
-**Link:** https://app.datacamp.com/learn/courses/data-structures-and-algorithms-in-python
+**link:** https://app.datacamp.com/learn/courses/data-structures-and-algorithms-in-python
 
-**Why I'm taking it:** Learn core DSA on DataCamp, following the roadmap.sh DSA roadmap (https://roadmap.sh/datastructures-and-algorithms)
+**why:** Learn core DSA on DataCamp, following the roadmap.sh DSA roadmap (https://roadmap.sh/datastructures-and-algorithms)
 
-**Progress:** `░░░░░░░░░░ 0% (0/10 roadmap sections)`
+**progress:** `░░░░░░░░░░ 0% (0/10 roadmap sections)`
 
-## Loot (projects)
+## projects
 
-_None yet._
+_none yet_
 
-## Notes
+## notes
 
-[Open notes folder](notes/) (1 note files)
+[notes/](notes/) (1 files)

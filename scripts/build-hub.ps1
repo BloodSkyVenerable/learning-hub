@@ -1,4 +1,4 @@
-# RETRO BRANCH: "Quest log" pixel design.
+# Quest Log generator: handcrafted 16-bit / handheld dev HUD style.
 # Regenerates README.md (hub), tracks/<t>/README.md, course READMEs, status.json and SVG cards in assets/
 # XP rule: every progress step (course "done" count) = 10 XP. Player level = 1 + total XP / 500. Guild level = 1 + track XP / 200.
 # NOTE: keep this file ASCII-only (Windows PowerShell 5.1 reads BOM-less files as ANSI).
@@ -6,19 +6,119 @@
 
 $full = [string][char]0x2588
 $empty = [string][char]0x2591
+$dot = [string][char]0x00B7
 $icon = @{
     in_progress = [char]::ConvertFromUtf32(0x1F7E2)
     paused      = [char]::ConvertFromUtf32(0x23F8)
     done        = [char]::ConvertFromUtf32(0x2705)
     dropped     = [char]::ConvertFromUtf32(0x1F6D1)
 }
-$statusLabel = @{ in_progress = 'ACTIVE QUEST'; paused = 'ON HOLD'; done = 'CLEARED'; dropped = 'ABANDONED' }
-$palette = @('#ffd23f', '#2dd4bf', '#ff3d7f', '#a78bfa')
+$statusLabel = @{ in_progress = 'active'; paused = 'paused'; done = 'done'; dropped = 'dropped' }
+$guildColors = @{ cs = '#7aa2c7'; backend = '#6abf69'; roblox = '#d47a6a' }
+$fallbackColors = @('#7aa2c7', '#6abf69', '#d47a6a', '#d9a659')
 $XP_PER_STEP = 10
 $XP_PER_LEVEL = 500
 $XP_PER_GUILD_LEVEL = 200
-$mono = "'Courier New', Consolas, Menlo, monospace"
-$stars = @(@(80, 40, 3), @(300, 24, 3), @(520, 60, 3), @(700, 30, 3), @(820, 90, 3), @(620, 22, 2), @(180, 16, 2), @(440, 14, 2), @(860, 20, 2))
+$mono = "ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace"
+
+# 5x7 bitmap pixel font
+$glyphs = @{
+    'A' = @('.###.','#...#','#...#','#####','#...#','#...#','#...#')
+    'B' = @('####.','#...#','#...#','####.','#...#','#...#','####.')
+    'C' = @('.####','#....','#....','#....','#....','#....','.####')
+    'D' = @('####.','#...#','#...#','#...#','#...#','#...#','####.')
+    'E' = @('#####','#....','#....','####.','#....','#....','#####')
+    'F' = @('#####','#....','#....','####.','#....','#....','#....')
+    'G' = @('.####','#....','#....','#..##','#...#','#...#','.####')
+    'H' = @('#...#','#...#','#...#','#####','#...#','#...#','#...#')
+    'I' = @('.###.','..#..','..#..','..#..','..#..','..#..','.###.')
+    'J' = @('..###','...#.','...#.','...#.','#..#.','#..#.','.##..')
+    'K' = @('#...#','#..#.','#.#..','##...','#.#..','#..#.','#...#')
+    'L' = @('#....','#....','#....','#....','#....','#....','#####')
+    'M' = @('#...#','##.##','#.#.#','#.#.#','#...#','#...#','#...#')
+    'N' = @('#...#','##..#','#.#.#','#..##','#...#','#...#','#...#')
+    'O' = @('.###.','#...#','#...#','#...#','#...#','#...#','.###.')
+    'P' = @('####.','#...#','#...#','####.','#....','#....','#....')
+    'Q' = @('.###.','#...#','#...#','#...#','#.#.#','#..#.','.##.#')
+    'R' = @('####.','#...#','#...#','####.','#.#..','#..#.','#...#')
+    'S' = @('.####','#....','#....','.###.','....#','....#','####.')
+    'T' = @('#####','..#..','..#..','..#..','..#..','..#..','..#..')
+    'U' = @('#...#','#...#','#...#','#...#','#...#','#...#','.###.')
+    'V' = @('#...#','#...#','#...#','#...#','.#.#.','.#.#.','..#..')
+    'W' = @('#...#','#...#','#...#','#.#.#','#.#.#','##.##','#...#')
+    'X' = @('#...#','#...#','.#.#.','..#..','.#.#.','#...#','#...#')
+    'Y' = @('#...#','#...#','.#.#.','..#..','..#..','..#..','..#..')
+    'Z' = @('#####','....#','...#.','..#..','.#...','#....','#####')
+    '0' = @('.###.','#..##','#.#.#','#.#.#','##..#','#...#','.###.')
+    '1' = @('..#..','.##..','..#..','..#..','..#..','..#..','.###.')
+    '2' = @('.###.','#...#','....#','..##.','.#...','#....','#####')
+    '3' = @('####.','....#','....#','.###.','....#','....#','####.')
+    '4' = @('#...#','#...#','#...#','#####','....#','....#','....#')
+    '5' = @('#####','#....','####.','....#','....#','#...#','.###.')
+    '6' = @('.###.','#....','#....','####.','#...#','#...#','.###.')
+    '7' = @('#####','....#','...#.','..#..','.#...','.#...','.#...')
+    '8' = @('.###.','#...#','#...#','.###.','#...#','#...#','.###.')
+    '9' = @('.###.','#...#','#...#','.####','....#','....#','.###.')
+    ' ' = @('.....','.....','.....','.....','.....','.....','.....')
+    '.' = @('.....','.....','.....','.....','.....','..#..','..#..')
+    '-' = @('.....','.....','.....','#####','.....','.....','.....')
+    '/' = @('....#','...#.','...#.','..#..','.#...','.#...','#....')
+    ':' = @('.....','..#..','..#..','.....','..#..','..#..','.....')
+}
+
+function Draw-PixelText($text, $x, $y, $px, $fill, $shadow) {
+    $up = ([string]$text).ToUpper()
+    $sbMain = New-Object System.Text.StringBuilder
+    $sbShad = New-Object System.Text.StringBuilder
+    $shOff = [Math]::Max(1, [int][Math]::Floor($px / 2))
+    $cx = $x
+    foreach ($ch in $up.ToCharArray()) {
+        $key = [string]$ch
+        if (-not $glyphs.ContainsKey($key)) { $key = ' ' }
+        $rows = $glyphs[$key]
+        for ($r = 0; $r -lt 7; $r++) {
+            $line = $rows[$r]
+            $c = 0
+            while ($c -lt 5) {
+                if ($line[$c] -eq '#') {
+                    $run = 1
+                    while (($c + $run) -lt 5 -and $line[$c + $run] -eq '#') { $run++ }
+                    $rx = $cx + $c * $px
+                    $ry = $y + $r * $px
+                    $rw = $run * $px
+                    if ($shadow) {
+                        [void]$sbShad.Append("<rect x=`"$($rx + $shOff)`" y=`"$($ry + $shOff)`" width=`"$rw`" height=`"$px`"/>")
+                    }
+                    [void]$sbMain.Append("<rect x=`"$rx`" y=`"$ry`" width=`"$rw`" height=`"$px`"/>")
+                    $c += $run
+                } else {
+                    $c++
+                }
+            }
+        }
+        $cx += 6 * $px
+    }
+    $out = ''
+    if ($shadow) { $out += "<g fill=`"$shadow`">$($sbShad.ToString())</g>" }
+    $out += "<g fill=`"$fill`">$($sbMain.ToString())</g>"
+    return $out
+}
+
+function Draw-PixelFrame($w, $h, $accent) {
+    $s = "<rect x=`"4`" y=`"0`" width=`"$($w - 8)`" height=`"$h`" fill=`"#0a0d0c`"/>"
+    $s += "<rect x=`"0`" y=`"4`" width=`"$w`" height=`"$($h - 8)`" fill=`"#0a0d0c`"/>"
+    $s += "<rect x=`"2`" y=`"2`" width=`"$($w - 4)`" height=`"$($h - 4)`" fill=`"#0a0d0c`"/>"
+    $s += "<rect x=`"4`" y=`"2`" width=`"$($w - 8)`" height=`"$($h - 4)`" fill=`"#3b4844`"/>"
+    $s += "<rect x=`"2`" y=`"4`" width=`"$($w - 4)`" height=`"$($h - 8)`" fill=`"#3b4844`"/>"
+    $s += "<rect x=`"4`" y=`"4`" width=`"$($w - 8)`" height=`"$($h - 8)`" fill=`"#0a0d0c`"/>"
+    $s += "<rect x=`"5`" y=`"5`" width=`"$($w - 10)`" height=`"$($h - 10)`" fill=`"#141918`"/>"
+    $s += "<rect x=`"5`" y=`"5`" width=`"$($w - 10)`" height=`"1`" fill=`"#52625d`"/>"
+    $s += "<rect x=`"5`" y=`"5`" width=`"1`" height=`"$($h - 10)`" fill=`"#52625d`"/>"
+    if ($accent) {
+        $s += "<rect x=`"5`" y=`"6`" width=`"4`" height=`"$($h - 12)`" fill=`"$accent`"/>"
+    }
+    return $s
+}
 
 function Get-Bar($c) {
     if ($c.total -gt 0) {
@@ -32,24 +132,24 @@ function Get-Bar($c) {
 function Get-Pct($c) { if ($c.total -gt 0) { return [int][Math]::Min(100, [Math]::Round(100 * $c.done / $c.total)) } else { return $null } }
 function Esc($s) { [Security.SecurityElement]::Escape([string]$s) }
 function Cut($s, $n) { $s = [string]$s; if ($s.Length -gt $n) { return $s.Substring(0, $n - 3) + '...' } else { return $s } }
+function Clean-Why($s) {
+    $clean = ([string]$s) -replace '\s*\(https?://[^)]+\)', ''
+    $clean = $clean -replace '\s+', ' '
+    return $clean.Trim()
+}
 function Get-Color($name) {
+    if ($guildColors.ContainsKey($name)) { return $guildColors[$name] }
     $sum = 0; foreach ($ch in $name.ToCharArray()) { $sum += [int]$ch }
-    return $palette[$sum % $palette.Count]
+    return $fallbackColors[$sum % $fallbackColors.Count]
 }
 
 function Svg-Head($w, $h) {
-    $s = "<svg xmlns=`"http://www.w3.org/2000/svg`" width=`"$w`" height=`"$h`" viewBox=`"0 0 $w $h`" font-family=`"$mono`" shape-rendering=`"crispEdges`">"
-    $s += "<rect width=`"$w`" height=`"$h`" fill=`"#1b1035`"/>"
-    foreach ($st in $stars) { if ($st[0] -lt $w -and $st[1] -lt $h) { $s += "<rect x=`"$($st[0])`" y=`"$($st[1])`" width=`"$($st[2])`" height=`"$($st[2])`" fill=`"#ffffff`" opacity=`"0.45`"/>" } }
-    return $s
-}
-function Pixel-Box($x, $y, $w, $h, $col) {
-    return "<rect x=`"$x`" y=`"$y`" width=`"$w`" height=`"$h`" fill=`"$col`"/><rect x=`"$($x + 4)`" y=`"$($y + 4)`" width=`"$($w - 8)`" height=`"$($h - 8)`" fill=`"#241647`"/>"
+    return "<svg xmlns=`"http://www.w3.org/2000/svg`" width=`"$w`" height=`"$h`" viewBox=`"0 0 $w $h`" font-family=`"$mono`" shape-rendering=`"crispEdges`">"
 }
 function Segs($x, $y, $n, $filled, $sw, $gap, $h, $col) {
     $s = ''
     for ($i = 0; $i -lt $n; $i++) {
-        $fill = '#3b2a66'; if ($i -lt $filled) { $fill = $col }
+        $fill = '#1c2321'; if ($i -lt $filled) { $fill = $col }
         $s += "<rect x=`"$($x + $i * ($sw + $gap))`" y=`"$y`" width=`"$sw`" height=`"$h`" fill=`"$fill`"/>"
     }
     return $s
@@ -60,18 +160,25 @@ function New-Banner($nT, $nQ, $nC, $nL, $xp) {
     $lv = Get-Level $xp
     $into = $xp % $XP_PER_LEVEL
     $filled = [int][Math]::Floor($into * 20 / $XP_PER_LEVEL)
-    $s = Svg-Head 900 190
-    $s += "<text x=`"43`" y=`"73`" font-size=`"44`" font-weight=`"bold`" fill=`"#ff3d7f`">QUEST LOG</text>"
-    $s += "<text x=`"40`" y=`"70`" font-size=`"44`" font-weight=`"bold`" fill=`"#ffd23f`">QUEST LOG</text>"
-    $s += "<rect x=`"716`" y=`"30`" width=`"144`" height=`"46`" fill=`"#ffd23f`"/><rect x=`"720`" y=`"34`" width=`"136`" height=`"38`" fill=`"#1b1035`"/>"
-    $s += "<text x=`"788`" y=`"61`" text-anchor=`"middle`" font-size=`"22`" font-weight=`"bold`" fill=`"#ffd23f`">LV $('{0:00}' -f $lv)</text>"
-    $s += "<text x=`"40`" y=`"112`" font-size=`"13`" fill=`"#a78bfa`">XP $into / $XP_PER_LEVEL</text>"
-    $s += (Segs 200 100 20 $filled 24 4 14 '#2dd4bf')
-    $s += "<text x=`"40`" y=`"168`"><tspan font-size=`"24`" font-weight=`"bold`" fill=`"#ffd23f`">$nT</tspan><tspan font-size=`"13`" fill=`"#a78bfa`"> GUILDS</tspan></text>"
-    $s += "<text x=`"230`" y=`"168`"><tspan font-size=`"24`" font-weight=`"bold`" fill=`"#2dd4bf`">$nQ</tspan><tspan font-size=`"13`" fill=`"#a78bfa`"> ACTIVE QUESTS</tspan></text>"
-    $s += "<text x=`"490`" y=`"168`"><tspan font-size=`"24`" font-weight=`"bold`" fill=`"#ff3d7f`">$nC</tspan><tspan font-size=`"13`" fill=`"#a78bfa`"> CLEARED</tspan></text>"
-    $s += "<text x=`"660`" y=`"168`"><tspan font-size=`"24`" font-weight=`"bold`" fill=`"#a78bfa`">$nL</tspan><tspan font-size=`"13`" fill=`"#a78bfa`"> LOOT</tspan></text>"
-    $s += "<text x=`"860`" y=`"112`" text-anchor=`"end`" font-size=`"13`" fill=`"#a78bfa`">TOTAL $xp XP</text>"
+    $s = Svg-Head 900 136
+    $s += (Draw-PixelFrame 900 136 '')
+    $s += (Draw-PixelText 'QUEST LOG' 24 20 4 '#e2dfd4' '#0a0d0c')
+    $s += "<text x=`"24`" y=`"64`" font-size=`"11.5`" fill=`"#7f8c84`">bloodskyvenerable // save 01</text>"
+    $s += "<rect x=`"774`" y=`"20`" width=`"102`" height=`"28`" fill=`"#0a0d0c`"/><rect x=`"775`" y=`"21`" width=`"100`" height=`"26`" fill=`"#1c2321`" stroke=`"#3b4844`" stroke-width=`"1`"/>"
+    $s += (Draw-PixelText ("LV " + ('{0:00}' -f $lv)) 796 27 2 '#d9a659' '#0a0d0c')
+    $s += "<text x=`"762`" y=`"39`" text-anchor=`"end`" font-size=`"11.5`" fill=`"#7f8c84`">$into / $XP_PER_LEVEL xp</text>"
+    $s += "<rect x=`"24`" y=`"80`" width=`"852`" height=`"14`" fill=`"#0a0d0c`"/><rect x=`"25`" y=`"81`" width=`"850`" height=`"12`" fill=`"#141918`"/>"
+    $s += (Segs 31 83 20 $filled 40 2 8 '#6abf69')
+    $s += "<text x=`"24`" y=`"116`" font-size=`"12`">"
+    $s += "<tspan fill=`"#e2dfd4`" font-weight=`"700`">$nT</tspan><tspan fill=`"#7f8c84`"> guilds</tspan>"
+    $s += "<tspan fill=`"#52625d`">  &#183;  </tspan>"
+    $s += "<tspan fill=`"#e2dfd4`" font-weight=`"700`">$nQ</tspan><tspan fill=`"#7f8c84`"> active</tspan>"
+    $s += "<tspan fill=`"#52625d`">  &#183;  </tspan>"
+    $s += "<tspan fill=`"#e2dfd4`" font-weight=`"700`">$nC</tspan><tspan fill=`"#7f8c84`"> done</tspan>"
+    $s += "<tspan fill=`"#52625d`">  &#183;  </tspan>"
+    $s += "<tspan fill=`"#e2dfd4`" font-weight=`"700`">$nL</tspan><tspan fill=`"#7f8c84`"> projects</tspan>"
+    $s += "</text>"
+    $s += "<text x=`"876`" y=`"116`" text-anchor=`"end`" font-size=`"12`" font-weight=`"700`" fill=`"#d9a659`">$xp xp total</text>"
     $s += "</svg>"
     return $s
 }
@@ -80,21 +187,29 @@ function New-CourseCard($trackTitle, $trackName, $c) {
     $col = Get-Color $trackName
     $pct = Get-Pct $c
     $xp = [int]$c.done * $XP_PER_STEP
-    $s = Svg-Head 820 130
-    $s += (Pixel-Box 0 0 820 130 $col)
-    $s += "<text x=`"28`" y=`"36`" font-size=`"18`" font-weight=`"bold`" fill=`"#ffffff`">&#9733; $(Esc (Cut $c.title.ToUpper() 56))</text>"
-    $s += "<text x=`"792`" y=`"22`" text-anchor=`"end`" font-size=`"10`" font-weight=`"bold`" fill=`"$col`">$($statusLabel[$c.status])</text>"
-    $s += "<text x=`"28`" y=`"58`" font-size=`"12`" fill=`"#a78bfa`">GUILD: $(Esc (Cut $trackTitle.ToUpper() 30))</text>"
-    $s += "<text x=`"28`" y=`"78`" font-size=`"12`" fill=`"#a78bfa`">OBJECTIVE: $(Esc (Cut $c.why 84))</text>"
+    $why = Clean-Why $c.why
+    $s = Svg-Head 820 96
+    $s += (Draw-PixelFrame 820 96 $col)
+    $s += "<rect x=`"22`" y=`"19`" width=`"6`" height=`"6`" fill=`"$col`"/>"
+    $s += "<text x=`"36`" y=`"27`" font-size=`"14.5`" font-weight=`"700`" fill=`"#e2dfd4`">$(Esc (Cut $c.title 62))</text>"
+    if ($null -ne $pct) {
+        $s += "<text x=`"796`" y=`"27`" text-anchor=`"end`"><tspan font-size=`"11`" fill=`"$col`">[$($trackName)]</tspan><tspan font-size=`"14`" font-weight=`"700`" fill=`"#e2dfd4`">  $pct%</tspan></text>"
+    } else {
+        $s += "<text x=`"796`" y=`"27`" text-anchor=`"end`"><tspan font-size=`"11`" fill=`"$col`">[$($trackName)]</tspan><tspan font-size=`"12`" fill=`"#7f8c84`">  open</tspan></text>"
+    }
+    $s += "<text x=`"36`" y=`"48`" font-size=`"12`" fill=`"#7f8c84`">$(Esc (Cut $why 90))</text>"
+    $s += "<rect x=`"36`" y=`"63`" width=`"574`" height=`"14`" fill=`"#0a0d0c`"/><rect x=`"37`" y=`"64`" width=`"572`" height=`"12`" fill=`"#141918`"/>"
     if ($null -ne $pct) {
         $filled = [int][Math]::Floor($pct / 10)
-        $s += (Segs 28 92 10 $filled 52 4 18 $col)
-        $s += "<text x=`"792`" y=`"108`" text-anchor=`"end`" font-size=`"15`" font-weight=`"bold`" fill=`"$col`">$($c.done)/$($c.total)  +$xp XP</text>"
-        $s += "<text x=`"792`" y=`"58`" text-anchor=`"end`" font-size=`"20`" font-weight=`"bold`" fill=`"#ffffff`">$pct%</text>"
+        $s += (Segs 40 66 10 $filled 53 4 8 $col)
+        $xpCol = '#52625d'; $xpTxt = '0 xp'
+        if ($xp -gt 0) { $xpCol = '#d9a659'; $xpTxt = "+$xp xp" }
+        $s += "<text x=`"796`" y=`"74`" text-anchor=`"end`" font-size=`"11.5`"><tspan fill=`"#7f8c84`">$($c.done)/$($c.total) $(Esc $c.unit)</tspan><tspan fill=`"$xpCol`">  $xpTxt</tspan></text>"
     } else {
-        $s += (Segs 28 92 10 0 52 4 18 $col)
-        $s += "<text x=`"792`" y=`"108`" text-anchor=`"end`" font-size=`"15`" font-weight=`"bold`" fill=`"$col`">$($c.done) $(Esc ($c.unit.ToUpper()))  +$xp XP</text>"
-        $s += "<text x=`"792`" y=`"58`" text-anchor=`"end`" font-size=`"12`" fill=`"#a78bfa`">NO GOAL SET</text>"
+        $s += (Segs 40 66 10 0 53 4 8 $col)
+        $xpCol = '#52625d'; $xpTxt = '0 xp'
+        if ($xp -gt 0) { $xpCol = '#d9a659'; $xpTxt = "+$xp xp" }
+        $s += "<text x=`"796`" y=`"74`" text-anchor=`"end`" font-size=`"11.5`"><tspan fill=`"#7f8c84`">$($c.done) $(Esc $c.unit)</tspan><tspan fill=`"$xpCol`">  $xpTxt</tspan></text>"
     }
     $s += "</svg>"
     return $s
@@ -105,18 +220,23 @@ function New-TrackCard($t, $stats) {
     $lv = 1 + [int][Math]::Floor($stats.xp / $XP_PER_GUILD_LEVEL)
     $initial = $t.title.Substring(0, 1).ToUpper()
     $filled = [int][Math]::Floor($stats.pct / 10)
-    $s = Svg-Head 420 150
-    $s += (Pixel-Box 0 0 420 150 $col)
-    $s += "<rect x=`"22`" y=`"20`" width=`"34`" height=`"34`" fill=`"$col`"/>"
-    $s += "<text x=`"39`" y=`"46`" text-anchor=`"middle`" font-size=`"22`" font-weight=`"bold`" fill=`"#1b1035`">$(Esc $initial)</text>"
-    $s += "<text x=`"68`" y=`"34`" font-size=`"15`" font-weight=`"bold`" fill=`"#ffffff`">$(Esc (Cut $t.title.ToUpper() 22))</text>"
-    $s += "<text x=`"68`" y=`"52`" font-size=`"11`" fill=`"#a78bfa`">MISSION: $(Esc (Cut $t.goal 34))</text>"
-    $s += "<text x=`"398`" y=`"34`" text-anchor=`"end`" font-size=`"15`" font-weight=`"bold`" fill=`"$col`">LV $lv</text>"
-    $s += (Segs 22 70 10 $filled 32 4 14 $col)
-    $s += "<text x=`"22`" y=`"122`"><tspan font-size=`"18`" font-weight=`"bold`" fill=`"$col`">$($stats.active)</tspan><tspan font-size=`"10`" fill=`"#a78bfa`"> ACTIVE</tspan></text>"
-    $s += "<text x=`"150`" y=`"122`"><tspan font-size=`"18`" font-weight=`"bold`" fill=`"$col`">$($stats.done)</tspan><tspan font-size=`"10`" fill=`"#a78bfa`"> CLEARED</tspan></text>"
-    $s += "<text x=`"290`" y=`"122`"><tspan font-size=`"18`" font-weight=`"bold`" fill=`"$col`">$($stats.projects)</tspan><tspan font-size=`"10`" fill=`"#a78bfa`"> LOOT</tspan></text>"
-    $s += "<text x=`"398`" y=`"108`" text-anchor=`"end`" font-size=`"10`" fill=`"#a78bfa`">$($stats.pct)% | $($stats.xp) XP</text>"
+    $s = Svg-Head 420 116
+    $s += (Draw-PixelFrame 420 116 $col)
+    $s += "<rect x=`"20`" y=`"16`" width=`"22`" height=`"22`" fill=`"#0a0d0c`"/><rect x=`"21`" y=`"17`" width=`"20`" height=`"20`" fill=`"#1c2321`" stroke=`"#3b4844`" stroke-width=`"1`"/>"
+    $s += "<text x=`"31`" y=`"32`" text-anchor=`"middle`" font-size=`"13`" font-weight=`"700`" fill=`"$col`">$(Esc $initial)</text>"
+    $s += "<text x=`"50`" y=`"32`" font-size=`"14`" font-weight=`"700`" fill=`"#e2dfd4`">$(Esc (Cut $t.title 25))</text>"
+    $s += "<text x=`"400`" y=`"32`" text-anchor=`"end`" font-size=`"12`" font-weight=`"700`" fill=`"#d9a659`">lv.$lv</text>"
+    $s += "<text x=`"20`" y=`"54`" font-size=`"11.5`" fill=`"#7f8c84`">$(Esc (Cut $t.goal 48))</text>"
+    $s += "<rect x=`"20`" y=`"66`" width=`"380`" height=`"14`" fill=`"#0a0d0c`"/><rect x=`"21`" y=`"67`" width=`"378`" height=`"12`" fill=`"#141918`"/>"
+    $s += (Segs 22 69 10 $filled 34 4 8 $col)
+    $s += "<text x=`"20`" y=`"100`" font-size=`"11.5`">"
+    $s += "<tspan fill=`"#e2dfd4`" font-weight=`"700`">$($stats.active)</tspan><tspan fill=`"#7f8c84`"> active</tspan>"
+    $s += "<tspan fill=`"#52625d`"> &#183; </tspan>"
+    $s += "<tspan fill=`"#e2dfd4`" font-weight=`"700`">$($stats.done)</tspan><tspan fill=`"#7f8c84`"> done</tspan>"
+    $s += "<tspan fill=`"#52625d`"> &#183; </tspan>"
+    $s += "<tspan fill=`"#e2dfd4`" font-weight=`"700`">$($stats.projects)</tspan><tspan fill=`"#7f8c84`"> projects</tspan>"
+    $s += "</text>"
+    $s += "<text x=`"400`" y=`"100`" text-anchor=`"end`" font-size=`"12`" font-weight=`"700`" fill=`"#e2dfd4`">$($stats.pct)%</text>"
     $s += "</svg>"
     return $s
 }
@@ -164,14 +284,14 @@ foreach ($td in (Get-ChildItem $TracksDir -Directory -ErrorAction SilentlyContin
         # course README
         $md = (Img '../../../../assets' $cardName $c.title '100%' $null) + "`n`n"
         $md += "# $($c.title)`n`n"
-        $md += "$($icon[$c.status]) **Status:** $($c.status) | **Started:** $($c.started) | **Updated:** $($c.updated)`n`n"
-        if ($c.url) { $md += "**Link:** $($c.url)`n`n" }
-        $md += "**Why I'm taking it:** $($c.why)`n`n**Progress:** ``$(Get-Bar $c)```n`n"
-        if ($c.note) { $md += "> **Note:** $($c.note)`n`n" }
-        if ($c.replaced_by) { $md += "**Replaced by:** $($c.replaced_by)`n`n" }
-        $md += "## Loot (projects)`n`n"
-        if ($projects.Count -gt 0) { foreach ($p in $projects) { $md += "- [$($p.name)]($($p.repo)) ($($p.status)): $($p.summary)`n" } } else { $md += "_None yet._`n" }
-        $md += "`n## Notes`n`n[Open notes folder](notes/) ($($notes.Count) note files)`n"
+        $md += "$($icon[$c.status]) $($statusLabel[$c.status]) | started $($c.started) | updated $($c.updated)`n`n"
+        if ($c.url) { $md += "**link:** $($c.url)`n`n" }
+        $md += "**why:** $($c.why)`n`n**progress:** ``$(Get-Bar $c)```n`n"
+        if ($c.note) { $md += "> $($c.note)`n`n" }
+        if ($c.replaced_by) { $md += "**replaced by:** $($c.replaced_by)`n`n" }
+        $md += "## projects`n`n"
+        if ($projects.Count -gt 0) { foreach ($p in $projects) { $md += "- [$($p.name)]($($p.repo)) ($($p.status)): $($p.summary)`n" } } else { $md += "_none yet_`n" }
+        $md += "`n## notes`n`n[notes/](notes/) ($($notes.Count) files)`n"
         Write-Text (Join-Path $cd.FullName 'README.md') $md
     }
     $totalXp += $trackXp
@@ -191,13 +311,13 @@ foreach ($td in (Get-ChildItem $TracksDir -Directory -ErrorAction SilentlyContin
     Write-Text (Join-Path $assets "$trackCard.svg") (New-TrackCard $t $stats)
 
     $md = (Img '../../assets' $trackCard $t.title $null $null) + "`n`n# $($t.title)`n`n"
-    if ($t.goal) { $md += "**Mission:** $($t.goal)`n`n" }
-    $md += "## Active quests`n`n"
+    if ($t.goal) { $md += "$($t.goal)`n`n" }
+    $md += "### active`n`n"
     if ($active.Count -gt 0) {
         foreach ($a in $active) { $md += (Img '../../assets' $a.card $a.c.title '100%' "courses/$($a.slug)/") + "`n`n" }
-    } else { $md += "_No active quests._`n" }
+    } else { $md += "_none right now_`n" }
     if ($others.Count -gt 0) {
-        $md += "`n## Quest archive`n`n| Quest | Status | Note |`n|---|---|---|`n"
+        $md += "`n### archive`n`n| course | status | note |`n|---|---|---|`n"
         foreach ($o in $others) { $md += "| [$($o.c.title)](courses/$($o.slug)/) | $($icon[$o.c.status]) $($statusLabel[$o.c.status]) | $($o.c.note) |`n" }
     }
     Write-Text (Join-Path $td.FullName 'README.md') $md
@@ -216,31 +336,31 @@ Write-Text (Join-Path $assets 'banner.svg') (New-Banner $tracks.Count $nActive $
 
 # ---- Hub README ----
 $md = "<p align=`"center`">" + (Img 'assets' 'banner' 'Quest Log' '100%' $null) + "</p>`n`n"
-$md += "## Active quests`n`n"
+$md += "### active`n`n"
 $now = @($allCourses | Where-Object { $_.c.status -eq 'in_progress' } | Sort-Object { $_.c.updated } -Descending)
 if ($now.Count -gt 0) {
     foreach ($n in $now) { $md += (Img 'assets' $n.card $n.c.title '100%' "tracks/$($n.track)/courses/$($n.slug)/") + "`n`n" }
-} else { $md += "_Nothing yet. Start with ``scripts\new-track.ps1`` then ``scripts\new-course.ps1``._`n" }
+} else { $md += "_nothing yet $dot start with ``scripts\new-track.ps1`` and ``scripts\new-course.ps1``_`n" }
 
-$md += "`n## Guilds`n`n"
+$md += "`n### guilds`n`n"
 if ($tracks.Count -gt 0) {
     $md += "<p>`n"
     foreach ($tr in $tracks) { $md += (Img 'assets' $tr.card $tr.t.title '49%' "tracks/$($tr.t.name)/") + "`n" }
     $md += "</p>`n"
-} else { $md += "_No guilds yet._`n" }
+} else { $md += "_none yet_`n" }
 
-$md += "`n## Loot (recent projects)`n`n"
+$md += "`n### projects`n`n"
 $recent = @($allProjects | Sort-Object { $_.p.added } -Descending | Select-Object -First 8)
 if ($recent.Count -gt 0) {
-    $md += "| Project | From quest | Status | Added |`n|---|---|---|---|`n"
-    foreach ($r in $recent) { $md += "| [$($r.p.name)]($($r.p.repo)): $($r.p.summary) | [$($r.courseTitle)](tracks/$($r.track)/courses/$($r.course)/) | $($r.p.status) | $($r.p.added) |`n" }
-} else { $md += "_No loot yet. Go build something._`n" }
+    $md += "| project | course | status | added |`n|---|---|---|---|`n"
+    foreach ($r in $recent) { $md += "| [$($r.p.name)]($($r.p.repo)) - $($r.p.summary) | [$($r.courseTitle)](tracks/$($r.track)/courses/$($r.course)/) | $($r.p.status) | $($r.p.added) |`n" }
+} else { $md += "_none yet_`n" }
 
 $arch = @($allCourses | Where-Object { $_.c.status -in 'paused', 'done', 'dropped' })
 if ($arch.Count -gt 0) {
-    $md += "`n## Quest archive`n`n| Quest | Guild | Status | Note |`n|---|---|---|---|`n"
+    $md += "`n### archive`n`n| course | guild | status | note |`n|---|---|---|---|`n"
     foreach ($a in $arch) { $md += "| [$($a.c.title)](tracks/$($a.track)/courses/$($a.slug)/) | $($a.trackTitle) | $($icon[$a.c.status]) $($statusLabel[$a.c.status]) | $($a.c.note) |`n" }
 }
-$md += "`n---`n<sub>XP rules: 10 XP per progress step. Player level = 1 + XP/500. Guild level = 1 + guild XP/200. Auto-generated by ``scripts/build-hub.ps1`` on $(Get-Date -Format 'yyyy-MM-dd'). Read the [full guide](docs/GUIDE.md).</sub>`n"
+$md += "`n---`n<sub>[guide](docs/GUIDE.md) $dot updated $(Get-Date -Format 'yyyy-MM-dd')</sub>`n"
 Write-Text (Join-Path $Root 'README.md') $md
 Write-Host 'Hub rebuilt.'

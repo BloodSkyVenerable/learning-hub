@@ -2,18 +2,18 @@
 
 # 100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)
 
-🟢 **Status:** in_progress | **Started:** 2026-12-06 | **Updated:** 2026-12-06
+🟢 active | started 2026-12-06 | updated 2026-12-06
 
-**Link:** https://www.udemy.com/course/100-days-of-code/
+**link:** https://www.udemy.com/course/100-days-of-code/
 
-**Why I'm taking it:** Build solid Python fundamentals and project practice as the base for backend work
+**why:** Build solid Python fundamentals and project practice as the base for backend work
 
-**Progress:** `░░░░░░░░░░ 0% (0/100 days)`
+**progress:** `░░░░░░░░░░ 0% (0/100 days)`
 
-## Loot (projects)
+## projects
 
-_None yet._
+_none yet_
 
-## Notes
+## notes
 
-[Open notes folder](notes/) (0 note files)
+[notes/](notes/) (0 files)

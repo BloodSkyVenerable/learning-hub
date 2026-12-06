@@ -2,8 +2,8 @@
 
 # Roblox Game Development
 
-**Mission:** Ship polished, secure Roblox games with Luau
+Ship polished, secure Roblox games with Luau
 
-## Active quests
+### active
 
-_No active quests._
+_none right now_
