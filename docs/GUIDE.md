@@ -438,11 +438,18 @@ flowchart LR
 
 Every script finishes by calling `build-hub.ps1`, so the READMEs are always current after a command. If you edit JSON by hand, run it yourself.
 
-**Dashboard sections**
-- *Now learning*: courses with `in_progress`, most recently updated first.
-- *Tracks*: counts per track.
-- *Recent projects*: 8 most recently added.
-- *Paused, finished and dropped*: everything else, with notes.
+**Dashboard sections (retro quest-log theme)**
+- *Active quests*: courses with `in_progress`, most recently updated first.
+- *Guilds*: one card per track, with level, progress and counts.
+- *Loot*: the 8 most recently added projects.
+- *Quest archive*: paused, finished and dropped courses, with notes.
+
+**XP and levels**
+- Every progress step (a course's `done` count) is worth 10 XP.
+- Player level = 1 + total XP / 500. Guild (track) level = 1 + track XP / 200.
+- To change the rules, edit `$XP_PER_STEP`, `$XP_PER_LEVEL` and `$XP_PER_GUILD_LEVEL` at the top of `scripts/build-hub.ps1`, then run the script.
+
+**Colours:** each track gets one of four border colours, chosen from the track name. The card art lives in `assets/` and is regenerated on every build.
 
 ---
 
