@@ -1,18 +1,18 @@
-<p align="center"><img src="assets/banner.svg" alt="Learning Hub" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" alt="Learning Hub" width="100%"></picture></p>
 
 ## Now learning
 
-[![Data Structures and Algorithms in Python (DataCamp)](assets/course-cs-dsa-datacamp.svg)](tracks/cs/courses/dsa-datacamp/)
+<a href="tracks/cs/courses/dsa-datacamp/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/course-cs-dsa-datacamp-dark.svg"><img src="assets/course-cs-dsa-datacamp-light.svg" alt="Data Structures and Algorithms in Python (DataCamp)" width="100%"></picture></a>
 
-[![100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)](assets/course-backend-100-days-of-code.svg)](tracks/backend/courses/100-days-of-code/)
+<a href="tracks/backend/courses/100-days-of-code/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/course-backend-100-days-of-code-dark.svg"><img src="assets/course-backend-100-days-of-code-light.svg" alt="100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)" width="100%"></picture></a>
 
 
 ## Tracks
 
 <p>
-<a href="tracks/backend/"><img src="assets/track-backend.svg" alt="Python Backend" width="49%"></a>
-<a href="tracks/cs/"><img src="assets/track-cs.svg" alt="Computer Science" width="49%"></a>
-<a href="tracks/roblox/"><img src="assets/track-roblox.svg" alt="Roblox Game Development" width="49%"></a>
+<a href="tracks/backend/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/track-backend-dark.svg"><img src="assets/track-backend-light.svg" alt="Python Backend" width="49%"></picture></a>
+<a href="tracks/cs/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/track-cs-dark.svg"><img src="assets/track-cs-light.svg" alt="Computer Science" width="49%"></picture></a>
+<a href="tracks/roblox/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/track-roblox-dark.svg"><img src="assets/track-roblox-light.svg" alt="Roblox Game Development" width="49%"></picture></a>
 </p>
 
 ## Recent projects

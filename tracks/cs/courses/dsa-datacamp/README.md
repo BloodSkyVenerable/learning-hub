@@ -1,4 +1,4 @@
-![progress](../../../../assets/course-cs-dsa-datacamp.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../../../assets/course-cs-dsa-datacamp-dark.svg"><img src="../../../../assets/course-cs-dsa-datacamp-light.svg" alt="Data Structures and Algorithms in Python (DataCamp)" width="100%"></picture>
 
 # Data Structures and Algorithms in Python (DataCamp)
 

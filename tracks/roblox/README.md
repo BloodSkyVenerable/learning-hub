@@ -1,4 +1,4 @@
-![track](../../assets/track-roblox.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/track-roblox-dark.svg"><img src="../../assets/track-roblox-light.svg" alt="Roblox Game Development"></picture>
 
 # Roblox Game Development
 

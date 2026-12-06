@@ -1,4 +1,4 @@
-![progress](../../../../assets/course-backend-100-days-of-code.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../../../assets/course-backend-100-days-of-code-dark.svg"><img src="../../../../assets/course-backend-100-days-of-code-light.svg" alt="100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)" width="100%"></picture>
 
 # 100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)
 
