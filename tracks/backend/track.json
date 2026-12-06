@@ -1,0 +1,6 @@
+{
+    "name":  "backend",
+    "title":  "Python Backend",
+    "goal":  "Build production APIs with FastAPI and Django, plus networking",
+    "created":  "2026-12-06"
+}

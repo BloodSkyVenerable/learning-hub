@@ -1,0 +1,14 @@
+{
+    "track":  "backend",
+    "title":  "Python Backend",
+    "updated":  "2026-12-06",
+    "courses":  [
+                    {
+                        "slug":  "100-days-of-code",
+                        "title":  "100 Days of Code: Python Pro Bootcamp (Angela Yu, Udemy)",
+                        "status":  "in_progress",
+                        "percent":  0,
+                        "why":  "Build solid Python fundamentals and project practice as the base for backend work"
+                    }
+                ]
+}

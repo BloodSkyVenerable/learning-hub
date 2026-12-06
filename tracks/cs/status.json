@@ -1,0 +1,14 @@
+{
+    "track":  "cs",
+    "title":  "Computer Science",
+    "updated":  "2026-12-06",
+    "courses":  [
+                    {
+                        "slug":  "dsa-datacamp",
+                        "title":  "Data Structures and Algorithms in Python (DataCamp)",
+                        "status":  "in_progress",
+                        "percent":  0,
+                        "why":  "Learn core DSA on DataCamp, following the roadmap.sh DSA roadmap (https://roadmap.sh/datastructures-and-algorithms)"
+                    }
+                ]
+}

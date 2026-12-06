@@ -1,0 +1,44 @@
+name: Build hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tracks/**/course.json'
+      - 'tracks/**/projects.json'
+      - 'tracks/**/track.json'
+      - 'tracks/**/notes/**'
+      - 'scripts/**'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'   # daily refresh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-hub
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild READMEs and status.json
+        shell: powershell
+        run: ./scripts/build-hub.ps1
+
+      - name: Commit generated files
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: rebuild hub [skip ci]"
+            git push
+          fi

@@ -1,0 +1,13 @@
+{
+    "title":  "Data Structures and Algorithms in Python (DataCamp)",
+    "url":  "https://app.datacamp.com/learn/courses/data-structures-and-algorithms-in-python",
+    "why":  "Learn core DSA on DataCamp, following the roadmap.sh DSA roadmap (https://roadmap.sh/datastructures-and-algorithms)",
+    "status":  "in_progress",
+    "done":  0,
+    "total":  10,
+    "unit":  "roadmap sections",
+    "started":  "2026-12-06",
+    "updated":  "2026-12-06",
+    "replaced_by":  "",
+    "note":  ""
+}
