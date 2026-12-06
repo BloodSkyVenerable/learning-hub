@@ -1,4 +1,4 @@
-﻿# Regenerates README.md (hub), tracks/<t>/README.md, tracks/<t>/courses/<c>/README.md and tracks/<t>/status.json
+# Regenerates README.md (hub), tracks/<t>/README.md, tracks/<t>/courses/<c>/README.md and tracks/<t>/status.json
 . "$PSScriptRoot\common.ps1"
 
 $full = [string][char]0x2588
@@ -102,6 +102,7 @@ if ($arch.Count -gt 0) {
     $md += "`n## Paused, finished and dropped`n`n| Course | Track | Status | Note |`n|---|---|---|---|`n"
     foreach ($a in $arch) { $md += "| [$($a.c.title)](tracks/$($a.track)/courses/$($a.slug)/) | $($a.trackTitle) | $($a.c.status) | $($a.c.note) |`n" }
 }
+$md += "`n---`nNew here? Read the [full guide](docs/GUIDE.md).`n"
 Write-Text (Join-Path $Root 'README.md') $md
 Write-Host 'Hub rebuilt.'
 
