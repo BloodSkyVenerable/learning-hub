@@ -104,7 +104,7 @@ function Draw-PixelText($text, $x, $y, $px, $fill, $shadow) {
     return $out
 }
 
-function Draw-PixelFrame($w, $h, $accent) {
+function Draw-PixelFrame($w, $h, $accent, $accent2 = '') {
     $s = "<rect x=`"4`" y=`"0`" width=`"$($w - 8)`" height=`"$h`" fill=`"#0a0d0c`"/>"
     $s += "<rect x=`"0`" y=`"4`" width=`"$w`" height=`"$($h - 8)`" fill=`"#0a0d0c`"/>"
     $s += "<rect x=`"2`" y=`"2`" width=`"$($w - 4)`" height=`"$($h - 4)`" fill=`"#0a0d0c`"/>"
@@ -115,9 +115,20 @@ function Draw-PixelFrame($w, $h, $accent) {
     $s += "<rect x=`"5`" y=`"5`" width=`"$($w - 10)`" height=`"1`" fill=`"#52625d`"/>"
     $s += "<rect x=`"5`" y=`"5`" width=`"1`" height=`"$($h - 10)`" fill=`"#52625d`"/>"
     if ($accent) {
-        $s += "<rect x=`"5`" y=`"6`" width=`"4`" height=`"$($h - 12)`" fill=`"$accent`"/>"
+        if ($accent2) {
+            $half = [int][Math]::Floor(($h - 12) / 2)
+            $s += "<rect x=`"5`" y=`"6`" width=`"4`" height=`"$half`" fill=`"$accent`"/>"
+            $s += "<rect x=`"5`" y=`"$(6 + $half)`" width=`"4`" height=`"$($h - 12 - $half)`" fill=`"$accent2`"/>"
+        } else {
+            $s += "<rect x=`"5`" y=`"6`" width=`"4`" height=`"$($h - 12)`" fill=`"$accent`"/>"
+        }
     }
     return $s
+}
+
+function Get-AlsoIn($c) {
+    if ($null -eq $c.PSObject.Properties['also_in'] -or $null -eq $c.also_in) { return @() }
+    return @($c.also_in | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 }
 
 function Get-Bar($c) {
@@ -185,17 +196,31 @@ function New-Banner($nT, $nQ, $nC, $nL, $xp) {
 
 function New-CourseCard($trackTitle, $trackName, $c) {
     $col = Get-Color $trackName
+    $extra = @(Get-AlsoIn $c)
+    $accent2 = ''; if ($extra.Count -gt 0) { $accent2 = Get-Color $extra[0] }
     $pct = Get-Pct $c
     $xp = [int]$c.done * $XP_PER_STEP
     $why = Clean-Why $c.why
     $s = Svg-Head 820 96
-    $s += (Draw-PixelFrame 820 96 $col)
-    $s += "<rect x=`"22`" y=`"19`" width=`"6`" height=`"6`" fill=`"$col`"/>"
-    $s += "<text x=`"36`" y=`"27`" font-size=`"14.5`" font-weight=`"700`" fill=`"#e2dfd4`">$(Esc (Cut $c.title 62))</text>"
-    if ($null -ne $pct) {
-        $s += "<text x=`"796`" y=`"27`" text-anchor=`"end`"><tspan font-size=`"11`" fill=`"$col`">[$($trackName)]</tspan><tspan font-size=`"14`" font-weight=`"700`" fill=`"#e2dfd4`">  $pct%</tspan></text>"
+    $s += (Draw-PixelFrame 820 96 $col $accent2)
+    if ($accent2) {
+        $s += "<rect x=`"22`" y=`"19`" width=`"6`" height=`"3`" fill=`"$col`"/>"
+        $s += "<rect x=`"22`" y=`"22`" width=`"6`" height=`"3`" fill=`"$accent2`"/>"
     } else {
-        $s += "<text x=`"796`" y=`"27`" text-anchor=`"end`"><tspan font-size=`"11`" fill=`"$col`">[$($trackName)]</tspan><tspan font-size=`"12`" fill=`"#7f8c84`">  open</tspan></text>"
+        $s += "<rect x=`"22`" y=`"19`" width=`"6`" height=`"6`" fill=`"$col`"/>"
+    }
+    $titleMax = 62; if ($extra.Count -gt 0) { $titleMax = 56 }
+    $s += "<text x=`"36`" y=`"27`" font-size=`"14.5`" font-weight=`"700`" fill=`"#e2dfd4`">$(Esc (Cut $c.title $titleMax))</text>"
+    $tagSpans = "<tspan font-size=`"11`" fill=`"#52625d`">[</tspan><tspan font-size=`"11`" fill=`"$col`">$(Esc $trackName)</tspan>"
+    foreach ($ex in $extra) {
+        $exCol = Get-Color $ex
+        $tagSpans += "<tspan font-size=`"11`" fill=`"#52625d`"> + </tspan><tspan font-size=`"11`" fill=`"$exCol`">$(Esc $ex)</tspan>"
+    }
+    $tagSpans += "<tspan font-size=`"11`" fill=`"#52625d`">]</tspan>"
+    if ($null -ne $pct) {
+        $s += "<text x=`"796`" y=`"27`" text-anchor=`"end`">$tagSpans<tspan font-size=`"14`" font-weight=`"700`" fill=`"#e2dfd4`">  $pct%</tspan></text>"
+    } else {
+        $s += "<text x=`"796`" y=`"27`" text-anchor=`"end`">$tagSpans<tspan font-size=`"12`" fill=`"#7f8c84`">  open</tspan></text>"
     }
     $s += "<text x=`"36`" y=`"48`" font-size=`"12`" fill=`"#7f8c84`">$(Esc (Cut $why 90))</text>"
     $s += "<rect x=`"36`" y=`"63`" width=`"574`" height=`"14`" fill=`"#0a0d0c`"/><rect x=`"37`" y=`"64`" width=`"572`" height=`"12`" fill=`"#141918`"/>"
@@ -254,29 +279,28 @@ $assets = Join-Path $Root 'assets'
 New-Item -ItemType Directory -Force $assets | Out-Null
 Get-ChildItem $assets -Filter *.svg -ErrorAction SilentlyContinue | Remove-Item -Force
 
+$trackDefs = @()
 $tracks = @()
 $allProjects = @()
 $allCourses = @()
 $totalXp = 0
 
+# Pass 1: read all tracks and canonical courses (never double-count XP or projects)
 foreach ($td in (Get-ChildItem $TracksDir -Directory -ErrorAction SilentlyContinue)) {
     $t = Read-Json (Join-Path $td.FullName 'track.json')
     if (-not $t) { continue }
-    $courses = @()
-    $nProj = 0
-    $trackXp = 0
+    $trackDefs += [pscustomobject]@{ dir = $td.FullName; t = $t }
     $cdir = Join-Path $td.FullName 'courses'
     foreach ($cd in (Get-ChildItem $cdir -Directory -ErrorAction SilentlyContinue)) {
         $c = Read-Json (Join-Path $cd.FullName 'course.json')
         if (-not $c) { continue }
         $projects = @(Read-Json (Join-Path $cd.FullName 'projects.json'))
-        $nProj += $projects.Count
-        $trackXp += [int]$c.done * $XP_PER_STEP
+        $totalXp += [int]$c.done * $XP_PER_STEP
+        $alsoIn = @(Get-AlsoIn $c)
         $notes = @(Get-ChildItem (Join-Path $cd.FullName 'notes') -Filter *.md -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'README.md' })
         $cardName = "course-$($t.name)-$($cd.Name)"
         Write-Text (Join-Path $assets "$cardName.svg") (New-CourseCard $t.title $t.name $c)
-        $obj = [pscustomobject]@{ track = $t.name; trackTitle = $t.title; slug = $cd.Name; c = $c; projects = $projects; notes = $notes.Count; card = $cardName }
-        $courses += $obj
+        $obj = [pscustomobject]@{ track = $t.name; trackTitle = $t.title; slug = $cd.Name; c = $c; projects = $projects; notes = $notes.Count; card = $cardName; alsoIn = $alsoIn }
         $allCourses += $obj
         foreach ($p in $projects) {
             $allProjects += [pscustomobject]@{ track = $t.name; course = $cd.Name; courseTitle = $c.title; p = $p }
@@ -286,6 +310,7 @@ foreach ($td in (Get-ChildItem $TracksDir -Directory -ErrorAction SilentlyContin
         $md += "# $($c.title)`n`n"
         $md += "$($icon[$c.status]) $($statusLabel[$c.status]) | started $($c.started) | updated $($c.updated)`n`n"
         if ($c.url) { $md += "**link:** $($c.url)`n`n" }
+        if ($alsoIn.Count -gt 0) { $md += "**tracks:** $($t.name), $($alsoIn -join ', ')`n`n" }
         $md += "**why:** $($c.why)`n`n**progress:** ``$(Get-Bar $c)```n`n"
         if ($c.note) { $md += "> $($c.note)`n`n" }
         if ($c.replaced_by) { $md += "**replaced by:** $($c.replaced_by)`n`n" }
@@ -294,40 +319,62 @@ foreach ($td in (Get-ChildItem $TracksDir -Directory -ErrorAction SilentlyContin
         $md += "`n## notes`n`n[notes/](notes/) ($($notes.Count) files)`n"
         Write-Text (Join-Path $cd.FullName 'README.md') $md
     }
-    $totalXp += $trackXp
+}
 
-    $active = @($courses | Where-Object { $_.c.status -eq 'in_progress' })
-    $done = @($courses | Where-Object { $_.c.status -eq 'done' })
-    $others = @($courses | Where-Object { $_.c.status -ne 'in_progress' })
+# Pass 2: build per-track cards, READMEs, and status.json including cross-track courses
+foreach ($tdInfo in $trackDefs) {
+    $t = $tdInfo.t
+    $ownCourses = @($allCourses | Where-Object { $_.track -eq $t.name })
+    $crossCourses = @($allCourses | Where-Object { $_.alsoIn -contains $t.name })
+    $trackCourses = @($ownCourses + $crossCourses)
+
+    $activeOwn = @($ownCourses | Where-Object { $_.c.status -eq 'in_progress' })
+    $activeCross = @($crossCourses | Where-Object { $_.c.status -eq 'in_progress' })
+    $activeAll = @($trackCourses | Where-Object { $_.c.status -eq 'in_progress' })
+    $doneAll = @($trackCourses | Where-Object { $_.c.status -eq 'done' })
+    $othersAll = @($trackCourses | Where-Object { $_.c.status -ne 'in_progress' })
+
+    $nProj = 0; $trackXp = 0
+    foreach ($tc in $trackCourses) {
+        $nProj += $tc.projects.Count
+        $trackXp += [int]$tc.c.done * $XP_PER_STEP
+    }
 
     $vals = @()
-    foreach ($x in ($courses | Where-Object { $_.c.status -in 'in_progress', 'done' })) {
+    foreach ($x in ($trackCourses | Where-Object { $_.c.status -in 'in_progress', 'done' })) {
         if ($x.c.status -eq 'done') { $vals += 100 } else { $pc = Get-Pct $x.c; if ($null -ne $pc) { $vals += $pc } }
     }
     $trackPct = 0
     if ($vals.Count -gt 0) { $trackPct = [int][Math]::Round(($vals | Measure-Object -Average).Average) }
-    $stats = [pscustomobject]@{ pct = $trackPct; active = $active.Count; done = $done.Count; projects = $nProj; xp = $trackXp }
+    $stats = [pscustomobject]@{ pct = $trackPct; active = $activeAll.Count; done = $doneAll.Count; projects = $nProj; xp = $trackXp }
     $trackCard = "track-$($t.name)"
     Write-Text (Join-Path $assets "$trackCard.svg") (New-TrackCard $t $stats)
 
     $md = (Img '../../assets' $trackCard $t.title $null $null) + "`n`n# $($t.title)`n`n"
     if ($t.goal) { $md += "$($t.goal)`n`n" }
     $md += "### active`n`n"
-    if ($active.Count -gt 0) {
-        foreach ($a in $active) { $md += (Img '../../assets' $a.card $a.c.title '100%' "courses/$($a.slug)/") + "`n`n" }
+    if ($activeOwn.Count -gt 0) {
+        foreach ($a in $activeOwn) { $md += (Img '../../assets' $a.card $a.c.title '100%' "courses/$($a.slug)/") + "`n`n" }
     } else { $md += "_none right now_`n" }
-    if ($others.Count -gt 0) {
-        $md += "`n### archive`n`n| course | status | note |`n|---|---|---|`n"
-        foreach ($o in $others) { $md += "| [$($o.c.title)](courses/$($o.slug)/) | $($icon[$o.c.status]) $($statusLabel[$o.c.status]) | $($o.c.note) |`n" }
+    if ($activeCross.Count -gt 0) {
+        $md += "`n### cross-track`n`n"
+        foreach ($a in $activeCross) { $md += (Img '../../assets' $a.card $a.c.title '100%' "../$($a.track)/courses/$($a.slug)/") + "`n`n" }
     }
-    Write-Text (Join-Path $td.FullName 'README.md') $md
+    if ($othersAll.Count -gt 0) {
+        $md += "`n### archive`n`n| course | status | note |`n|---|---|---|`n"
+        foreach ($o in $othersAll) {
+            $rel = if ($o.track -eq $t.name) { "courses/$($o.slug)/" } else { "../$($o.track)/courses/$($o.slug)/" }
+            $md += "| [$($o.c.title)]($rel) | $($icon[$o.c.status]) $($statusLabel[$o.c.status]) | $($o.c.note) |`n"
+        }
+    }
+    Write-Text (Join-Path $tdInfo.dir 'README.md') $md
 
     $status = [ordered]@{
         track = $t.name; title = $t.title; updated = (Get-Date -Format 'yyyy-MM-dd'); percent = $trackPct; xp = $trackXp
-        courses = @($courses | ForEach-Object { [ordered]@{ slug = $_.slug; title = $_.c.title; status = $_.c.status; percent = (Get-Pct $_.c); why = $_.c.why } })
+        courses = @($trackCourses | ForEach-Object { [ordered]@{ slug = $_.slug; title = $_.c.title; status = $_.c.status; percent = (Get-Pct $_.c); why = $_.c.why; cross_from = $(if ($_.track -eq $t.name) { '' } else { $_.track }) } })
     }
-    Write-Json $status (Join-Path $td.FullName 'status.json')
-    $tracks += [pscustomobject]@{ t = $t; courses = $courses; active = $active.Count; done = $done.Count; card = $trackCard }
+    Write-Json $status (Join-Path $tdInfo.dir 'status.json')
+    $tracks += [pscustomobject]@{ t = $t; courses = $trackCourses; active = $activeAll.Count; done = $doneAll.Count; card = $trackCard }
 }
 
 $nActive = @($allCourses | Where-Object { $_.c.status -eq 'in_progress' }).Count
@@ -337,10 +384,16 @@ Write-Text (Join-Path $assets 'banner.svg') (New-Banner $tracks.Count $nActive $
 # ---- Hub README ----
 $md = "<p align=`"center`">" + (Img 'assets' 'banner' 'Quest Log' '100%' $null) + "</p>`n`n"
 $md += "### active`n`n"
-$now = @($allCourses | Where-Object { $_.c.status -eq 'in_progress' } | Sort-Object { $_.c.updated } -Descending)
-if ($now.Count -gt 0) {
-    foreach ($n in $now) { $md += (Img 'assets' $n.card $n.c.title '100%' "tracks/$($n.track)/courses/$($n.slug)/") + "`n`n" }
+$nowSingle = @($allCourses | Where-Object { $_.c.status -eq 'in_progress' -and $_.alsoIn.Count -eq 0 } | Sort-Object { $_.c.updated } -Descending)
+$nowCross = @($allCourses | Where-Object { $_.c.status -eq 'in_progress' -and $_.alsoIn.Count -gt 0 } | Sort-Object { $_.c.updated } -Descending)
+if ($nowSingle.Count -gt 0) {
+    foreach ($n in $nowSingle) { $md += (Img 'assets' $n.card $n.c.title '100%' "tracks/$($n.track)/courses/$($n.slug)/") + "`n`n" }
 } else { $md += "_nothing yet $dot start with ``scripts\new-track.ps1`` and ``scripts\new-course.ps1``_`n" }
+
+if ($nowCross.Count -gt 0) {
+    $md += "`n### cross-track`n`n"
+    foreach ($n in $nowCross) { $md += (Img 'assets' $n.card $n.c.title '100%' "tracks/$($n.track)/courses/$($n.slug)/") + "`n`n" }
+}
 
 $md += "`n### guilds`n`n"
 if ($tracks.Count -gt 0) {

@@ -6,6 +6,8 @@
 
 **link:** https://www.udemy.com/course/100-days-of-code/
 
+**tracks:** backend, cs
+
 **why:** Build solid Python fundamentals and project practice as the base for backend work
 
 **progress:** `░░░░░░░░░░ 0% (0/100 days)`
