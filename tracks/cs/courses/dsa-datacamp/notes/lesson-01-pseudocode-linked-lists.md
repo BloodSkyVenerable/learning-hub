@@ -63,8 +63,8 @@ Use cases:
 - **Doubly linked list**: two pointers per node facing forward and backward (**bidirectional**)
 
 ```text
-             head↓                           tail↓
-None (X) ◄─ [Data│next] ◄─► [Data│next] ◄─► [Data│next] ─► None (X)
+                  head↓                                     tail↓
+None (X) ◄─ [prev│Data│next] ◄─► [prev│Data│next] ◄─► [prev│Data│next] ─► None (X)
 ```
 
 Use cases:
@@ -138,6 +138,13 @@ def search(self, data):
             current_node = current_node.next
     return False
 ```
+
+### Some other methods
+
+- `remove_at_beginning()`
+- `remove_at_end()`
+- `insert_at()`
+- `remove_at()`
 
 ## Example of Using `LinkedList`
 
