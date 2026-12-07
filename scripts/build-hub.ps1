@@ -357,7 +357,7 @@ foreach ($tdInfo in $trackDefs) {
         foreach ($a in $activeOwn) { $md += (Img '../../assets' $a.card $a.c.title '100%' "courses/$($a.slug)/") + "`n`n" }
     } else { $md += "_none right now_`n" }
     if ($activeCross.Count -gt 0) {
-        $md += "`n### cross-track`n`n"
+        $md += "`n### cross-guild missions`n`n"
         foreach ($a in $activeCross) { $md += (Img '../../assets' $a.card $a.c.title '100%' "../$($a.track)/courses/$($a.slug)/") + "`n`n" }
     }
     if ($othersAll.Count -gt 0) {
@@ -391,7 +391,7 @@ if ($nowSingle.Count -gt 0) {
 } else { $md += "_nothing yet $dot start with ``scripts\new-track.ps1`` and ``scripts\new-course.ps1``_`n" }
 
 if ($nowCross.Count -gt 0) {
-    $md += "`n### cross-track`n`n"
+    $md += "`n### cross-guild missions`n`n"
     foreach ($n in $nowCross) { $md += (Img 'assets' $n.card $n.c.title '100%' "tracks/$($n.track)/courses/$($n.slug)/") + "`n`n" }
 }
 
