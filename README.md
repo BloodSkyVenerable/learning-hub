@@ -20,4 +20,4 @@
 _none yet_
 
 ---
-<sub>[guide](docs/GUIDE.md) · updated 2026-12-06</sub>
+<sub>[guide](docs/GUIDE.md) · updated 2026-12-07</sub>
