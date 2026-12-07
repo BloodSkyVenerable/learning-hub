@@ -14,7 +14,7 @@ $icon = @{
     dropped     = [char]::ConvertFromUtf32(0x1F6D1)
 }
 $statusLabel = @{ in_progress = 'active'; paused = 'paused'; done = 'done'; dropped = 'dropped' }
-$guildColors = @{ cs = '#7aa2c7'; backend = '#6abf69'; roblox = '#d47a6a' }
+$guildColors = @{ cs = '#7aa2c7'; backend = '#6abf69'; unity = '#d47a6a' }
 $fallbackColors = @('#7aa2c7', '#6abf69', '#d47a6a', '#d9a659')
 $XP_PER_STEP = 10
 $XP_PER_LEVEL = 500

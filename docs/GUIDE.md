@@ -22,7 +22,7 @@ This guide explains how to set up and control everything in this repo: tracks, c
 
 ### 1.1 The idea
 - One **hub** repo (this one) shows what you are learning now, progress cards, and recent projects.
-- The hub has **tracks** (areas such as `cs`, `backend`, `roblox`).
+- The hub has **tracks** (areas such as `cs`, `backend`, `unity`).
 - Each track has **courses** (any course, book, playlist or self-study topic).
 - Each course has **progress**, **notes** and **projects**. Projects are links to your other GitHub repos.
 - Nothing is predefined. You add, pause, drop or replace courses whenever you want.
@@ -157,7 +157,7 @@ Required: `-Track`, `-Slug`, `-Title`, `-Why`. Optional: `-Url`, `-Total`, `-Uni
 ### 2.5 Worked examples
 **A video course on Udemy**
 ```powershell
-.\scripts\new-course.ps1 -Track roblox -Slug luau-basics -Title "Luau Basics" -Url "https://www.udemy.com/course/..." -Why "Learn scripting before building games" -Total 40 -Unit lessons
+.\scripts\new-course.ps1 -Track unity -Slug unity-csharp-basics -Title "Unity C# Basics" -Url "https://www.udemy.com/course/..." -Why "Learn C# scripting before building games" -Total 40 -Unit lessons
 ```
 **A book with no strict plan**
 ```powershell
@@ -388,7 +388,7 @@ git push
 
 ### 8.2 Good commit messages
 - `progress: backend 100-days day 5`
-- `course: add luau-basics to roblox`
+- `course: add unity-csharp-basics to unity`
 - `notes: cs dsa arrays`
 - `project: link blog-api`
 
