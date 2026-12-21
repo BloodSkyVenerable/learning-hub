@@ -23,4 +23,4 @@
 _none yet_
 
 ---
-<sub>[guide](docs/GUIDE.md) · updated 2026-12-20</sub>
+<sub>[guide](docs/GUIDE.md) · updated 2026-12-21</sub>
